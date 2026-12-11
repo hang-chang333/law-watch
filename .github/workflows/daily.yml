@@ -18,7 +18,7 @@ jobs:
           python-version: "3.12"
       - name: 법령 조회 및 사이트 생성
         env:
-          LAW_OC: ${{ secrets.LAW_OC }}
+          LAW_OC: ${{ secrets.LAW_OC || 'samwooehs' }}
           LAWMAKING_OC: ${{ secrets.LAWMAKING_OC }}
         run: python law_watch.py --no-mail --out docs
       - name: 결과 저장
