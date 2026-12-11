@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>법규 모니터링</title>
+<meta name="claude:search" content="삼우 당진공장 환경·안전 법규 모니터링 포털. 국가법령정보센터 공공 API로 매일 아침 갱신되는 사업장 적용 법령의 시행 예정 개정, 최근 시행 개정, 고시와 입법예고를 관련도별로 보여주고, 팀장 보고용·부서 공유용 주간 메일 본문을 만들어 복사할 수 있다. 흰 상단 바에 로고, 남색 띠에 요약 수치, 시행 일정 타임라인과 표 중심의 사내 포털 형태. 법규 등록부, 컴플라이언스 대시보드, 법령 개정 알리미.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE work: 사내 EHS 포털, 차분하고 정돈된 표
+   IDEA 사업장 법규 등록부(legal register)를 인쇄물처럼 정리한 사내 포털
+   PICTURE 법령별 시행 일정 타임라인 (향후 12개월, 관련 개정만)
+   COLOUR 흰 바탕, 삼우 남색 #0033A0 띠, 보조 파랑 #2B6CA7, 강조 빨강 #C00000
+   TYPE Pretendard 700 제목 + Pretendard 본문
+   LAYOUT 흰 헤더(로고) / 남색 띠(제목·결론·수치) / 타임라인 / 탭 표, 폰에서는 세로로 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1420);--sf:light-dark(#f4f6f9,#151d2b);--ink:light-dark(#111827,#e6eaf0);--mut:light-dark(#5b6472,#9aa4b2);--rule:light-dark(#d9dee5,#2a3446);--navy:#0033A0;--blue:light-dark(#2B6CA7,#6aa6dc);--red:light-dark(#C00000,#ff6b6b);--amb:light-dark(#b45309,#f0a54a);--lnk:light-dark(#0033A0,#8db9ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Pretendard,"Malgun Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--lnk)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(24px,4vw)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#fff;border-bottom:1px solid #e3e7ec}
+.top .wrap{display:flex;align-items:center;gap:18px;min-height:68px;flex-wrap:wrap}
+.top img{height:40px;width:auto;display:block}
+.top .sys{font-weight:700;font-size:16px;color:#1b2533;padding-left:18px;border-left:1px solid #d6dbe2}
+.top .who{margin-left:auto;font-size:13px;color:#5b6472;text-align:right;line-height:1.4}
+@media(max-width:600px){.top .sys{font-size:14px;padding-left:12px}.top img{height:28px}.top .who{width:100%;margin:0 0 10px;text-align:left}}
+</style>
+<header class="top"><div class="wrap">
+<img src="logo_big.png" alt="SAMWOO">
+<div class="sys">EHS 법규 모니터링</div>
+<div class="who">당진1·2공장 업무지원팀<br><span id="upd">데이터 불러오는 중</span></div>
+</div></header>
+
+<style>
+.hero{background:var(--navy);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;padding-block:34px 30px;align-items:end}
+.hero h1{font-size:clamp(28px,3.4vw,40px);line-height:1.12;letter-spacing:-.02em;margin:0 0 10px;font-weight:700;text-wrap:balance}
+.hero p{margin:0;color:#d5def0;font-size:16px;max-width:60ch}
+.hero .basis{margin-top:14px;font-size:13px;color:#aebddd}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.28)}
+.figs div{padding:12px 12px 0 0}
+.figs b{display:block;font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:#c7d3ea}
+.alert{background:#fff4f4;color:#7a0b0b;border-bottom:1px solid #f1caca}
+.alert .wrap{padding-block:12px;font-size:14px}
+.demo{background:#fff7e6;color:#7a4b00;border-bottom:1px solid #f2d39b;font-size:13px}
+.demo .wrap{padding-block:8px}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:22px}}
+@media(max-width:480px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs b{font-size:26px}}
+</style>
+<div id="demo" class="demo" hidden><div class="wrap">예시 데이터로 만든 화면입니다. 실제 개정 사항이 아닙니다.</div></div>
+<section class="hero"><div class="wrap">
+<div>
+<h1 id="finding">사업장 적용 법령 현황</h1>
+<p id="sub">국가법령정보센터 자료를 매일 아침 조회해 우리 사업장 관련 개정을 정리합니다.</p>
+<div class="basis" id="basisline"></div>
+</div>
+<div class="figs" id="figs"></div>
+</div></section>
+<div id="alert" class="alert" hidden><div class="wrap" id="alertTxt"></div></div>
+
+<style>
+.sec{padding-block:30px 8px}
+.sec h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+.sec .lead{color:var(--mut);font-size:14px;margin:0 0 16px}
+.tl{border:1px solid var(--rule);background:var(--bg)}
+.tl-head,.lane{display:grid;grid-template-columns:230px minmax(0,1fr)}
+.tl-head{border-bottom:1px solid var(--rule);background:var(--sf);font-size:12px;color:var(--mut)}
+.tl-head .lbl{padding:8px 14px}
+.months{position:relative;height:34px}
+.months i{position:absolute;top:0;bottom:0;border-left:1px solid var(--rule);font-style:normal;padding:8px 0 0 6px;white-space:nowrap}
+.lane{border-bottom:1px solid var(--rule);min-height:54px}
+.lane:last-child{border-bottom:0}
+.lane .lbl{padding:10px 14px;font-size:14px;font-weight:600;line-height:1.3;display:flex;flex-direction:column;justify-content:center}
+.lane .lbl small{font-weight:400;color:var(--mut);font-size:12px}
+.track{position:relative;background-image:linear-gradient(var(--rule),var(--rule));background-size:100% 1px;background-repeat:no-repeat;background-position:0 50%}
+.track .now{position:absolute;top:0;bottom:0;width:2px;background:var(--red);opacity:.5}
+.dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--navy);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--navy);cursor:pointer;padding:0}
+:root[data-theme=dark] .dot{background:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.dot.near{background:var(--red);box-shadow:0 0 0 1px var(--red)}
+.dot.chk{background:var(--amb);box-shadow:0 0 0 1px var(--amb)}
+.dot:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.dl{position:absolute;top:50%;margin-top:9px;font-size:12px;color:var(--mut);white-space:nowrap;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.tl-foot{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--mut);padding:10px 0 0}
+.tl-foot span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.empty{padding:22px 16px;color:var(--mut);font-size:14px}
+@media(max-width:700px){.months i:not(.q){color:transparent}.tl-head,.lane{grid-template-columns:minmax(0,1fr)}.tl-head .lbl{display:none}.lane .lbl{padding:10px 12px 0}.track{min-height:46px;margin:0 16px}.months{margin:0 16px}}
+</style>
+<section class="sec"><div class="wrap">
+<h2>시행 일정</h2>
+<p class="lead" id="tlLead">향후 12개월 안에 시행되는 우리 사업장 관련 개정입니다. 점을 누르면 아래 표에서 해당 개정을 보여줍니다.</p>
+<div class="tl" id="tl"><div class="empty">불러오는 중</div></div>
+<div class="tl-foot"><span style="--c:var(--red)">30일 이내</span><span style="--c:var(--navy)">관련</span><span style="--c:var(--amb)">확인 필요</span><span style="--c:var(--red);opacity:.6">오늘</span></div>
+</div></section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:4px 0 14px}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--ink);margin-bottom:12px;overflow-x:auto}
+.tabs button{flex:none;border:0;background:none;font:inherit;font-size:15px;padding:12px 16px;min-height:44px;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--navy)}
+:root[data-theme=dark] .tabs button[aria-selected=true]{border-bottom-color:var(--blue)}
+.tabs em{font-style:normal;font-size:12px;color:var(--mut);margin-left:4px;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--rule)}
+.seg button{border:0;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;padding:0 14px;min-height:40px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+select,input{font:inherit;font-size:16px;min-height:40px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:0 10px}
+input{width:min(280px,100%)}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.hid{font-size:13px;color:var(--mut);margin:-4px 0 10px}
+.hid button{border:0;background:none;color:var(--lnk);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--sf);border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);text-align:left;font-weight:600;padding:9px 10px;white-space:nowrap;font-size:13px}
+td{border-bottom:1px solid var(--rule);padding:10px;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.c{white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.flash td{background:color-mix(in srgb,var(--blue) 14%,transparent);transition:background 1.2s}
+.lv{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border:1px solid currentColor;white-space:nowrap}
+.lv.관련{color:var(--red)}.lv.검토{color:var(--amb)}.lv.무관{color:var(--mut);font-weight:500}
+.nm a{font-weight:600;text-decoration:none}.nm a:hover{text-decoration:underline}
+.nm small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+details{font-size:13px;color:var(--mut);margin-top:6px}
+details summary{cursor:pointer;color:var(--lnk);width:max-content}
+details p{margin:6px 0 0;color:var(--ink);max-width:80ch}
+details ul{margin:4px 0 0 18px;padding:0;color:var(--ink)}
+.new{font-size:11px;font-weight:700;color:#fff;background:var(--red);padding:1px 6px;margin-left:6px;vertical-align:1px}
+.err{font-size:13px;color:var(--red);margin:10px 0 0}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left;flex:none}.stack td.nm{display:block;text-align:left}.stack td.nm::before{display:none}}
+</style>
+<style>
+.mail{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;border:1px solid var(--rule);background:var(--sf);padding:18px}
+.mail label{display:block;font-size:13px;color:var(--mut);margin:0 0 4px}
+.mail .fld{margin-bottom:14px}
+.mail select,.mail input{width:100%}
+.mail textarea{width:100%;min-height:340px;font:14px/1.6 Pretendard,"Malgun Gothic",sans-serif;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:12px;resize:vertical}
+.mail textarea:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.btn{font:inherit;font-size:14px;min-height:42px;padding:0 16px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+.btn.sub{background:var(--bg);color:var(--ink);border-color:var(--rule)}
+.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.ok{font-size:13px;color:var(--blue)}
+.mail .hint{font-size:12px;color:var(--mut);margin:6px 0 0}
+@media(max-width:760px){.mail{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" id="weekly"><div class="wrap">
+<h2>주간 공유 메일</h2>
+<p class="lead">기간과 받는 사람을 고르면 메일 제목과 본문이 만들어집니다. 본문은 직접 고칠 수 있고, 복사해서 메일에 붙여 넣으면 됩니다.</p>
+<div class="mail">
+<div>
+<div class="fld"><label for="mAud">받는 사람</label>
+<select id="mAud"><option value="lead">팀장 보고용</option><option value="dept">관련 부서 공유용</option></select></div>
+<div class="fld"><label for="mPer">기간</label>
+<select id="mPer"><option value="this">이번 주 (월~일)</option><option value="last">지난주</option><option value="7">최근 7일</option></select></div>
+<div class="fld"><label for="mTo">받는 사람 메일 주소 (선택, 쉼표로 구분)</label>
+<input id="mTo" type="text" placeholder="예: teamlead@samwoogroup.co.kr" autocomplete="off"></div>
+<div class="fld"><label for="mSubj">제목</label><input id="mSubj" type="text"></div>
+<p class="hint">관련도가 "무관"인 개정은 메일에서 빠지고, "확인 필요"는 항목 아래에 표시가 붙습니다.</p>
+</div>
+<div>
+<label for="mBody">본문</label>
+<textarea id="mBody" spellcheck="false"></textarea>
+<div class="acts">
+<button class="btn" id="cpAll">제목·본문 복사</button>
+<button class="btn sub" id="cpBody">본문만 복사</button>
+<button class="btn sub" id="reset">다시 만들기</button>
+<a class="btn sub" id="mailto" href="#" style="display:inline-flex;align-items:center;text-decoration:none">메일 앱으로 열기</a>
+<span class="ok" id="cpMsg" role="status"></span>
+</div>
+</div>
+</div>
+</div></section>
+
+<section class="sec" id="list"><div class="wrap">
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="bar">
+<div class="seg" role="group" aria-label="관련도"><button id="fMine" aria-pressed="true">우리 사업장 관련</button><button id="fAll" aria-pressed="false">전체</button></div>
+<select id="fGroup" aria-label="분야"><option value="">전체 분야</option><option>환경</option><option>안전보건</option></select>
+<input id="fQ" type="search" placeholder="법령명 검색" aria-label="법령명 검색">
+</div>
+<div class="hid" id="hid"></div>
+<div class="scroll" id="tbl"></div>
+<div id="errs"></div>
+</div></section>
+
+<style>
+.foot{margin-top:40px;border-top:1px solid var(--rule);background:var(--sf)}
+.foot .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;padding-block:22px 28px;font-size:13px;color:var(--mut);align-items:start}
+.foot img{height:22px;opacity:.85}
+.foot p{margin:0 0 4px}
+@media(max-width:600px){.foot .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer class="foot"><div class="wrap">
+<img src="logo_small.png" alt="SAMWOO">
+<div>
+<p>출처: 국가법령정보센터 Open API(법령·행정규칙), 국민참여입법센터 Open API(입법예고). 매일 아침 자동 갱신.</p>
+<p>관련도는 개정 이유를 사업장 정보(종별, 공정, 취급물질)와 대조해 자동 분류한 참고값입니다. 적용 여부와 의무 시기는 법령 원문과 부칙(경과조치)으로 확인하십시오.</p>
+<p id="kw"></p>
+</div>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fd=s=>{s=String(s||'').replace(/\D/g,'');return s.length===8?`${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6)}`:'-'};
+const dOf=s=>{s=String(s||'').replace(/\D/g,'');return s.length===8?new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6)):null};
+const LV={'관련':'관련','검토':'확인 필요','무관':'무관'};
+let D=null,tab='up',mine=true,group='',q='';
+try{const s=JSON.parse(localStorage.getItem('lw-ui')||'{}');tab=s.tab||tab;mine=s.mine??true;group=s.group||'';}catch(e){}
+const save=()=>{try{localStorage.setItem('lw-ui',JSON.stringify({tab,mine,group}))}catch(e){}};
+
+const lvBadge=x=>`<span class="lv ${esc(x.level)}">${esc(LV[x.level]||x.level)}</span>`;
+const detail=x=>{
+  const ai=x.ai;
+  if(ai){return `<details><summary>주요 내용</summary><p>${esc(ai['요약'])}</p><p>판단근거: ${esc(ai['판단근거'])}</p>${(ai['조치사항']||[]).length?`<ul>${ai['조치사항'].map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}</details>`}
+  if(!x.snip&&!x.basis)return'';
+  return `<details><summary>주요 내용</summary>${x.snip?`<p>${esc(x.snip)}</p>`:''}<p>판단근거: ${esc(x.basis)}</p></details>`;
+};
+const nm=x=>`<td class="nm"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a>${x.isNew?'<span class="new">오늘</span>':''}<small>${esc(x.kind)}${x.note?' · '+esc(x.note):''}</small>${detail(x)}</td>`;
+
+const TABS=[
+ {id:'up',t:'시행 예정',rows:()=>D.upcoming,rel:true,
+  head:['D-day','법령명','공포일','시행일','관련도'],
+  row:x=>`<tr data-k="${esc(x.name+x.ef)}"><td class="c" data-l="D-day"><b style="color:${x.dday<=30&&x.level!=='무관'?'var(--red)':'inherit'}">D-${x.dday}</b></td>${nm(x)}<td class="c" data-l="공포일">${fd(x.anc)}</td><td class="c" data-l="시행일">${fd(x.ef)}</td><td data-l="관련도">${lvBadge(x)}</td></tr>`},
+ {id:'recent',t:'최근 시행',rows:()=>D.recent,rel:true,
+  head:['시행','법령명','공포일','시행일','관련도'],
+  row:x=>`<tr><td class="c" data-l="시행">${x.ago===0?'오늘':x.ago+'일 전'}</td>${nm(x)}<td class="c" data-l="공포일">${fd(x.anc)}</td><td class="c" data-l="시행일">${fd(x.ef)}</td><td data-l="관련도">${lvBadge(x)}</td></tr>`},
+ {id:'hist',t:'변경 감지 이력',rows:()=>D.history.map(h=>({...h,level:h.impact||'검토'})),rel:true,
+  head:['감지일','구분','법령명','시행일','관련도'],
+  empty:'아직 감지된 변경이 없습니다. 첫 조회일에 기준을 저장하고, 다음 날부터 새로 공포되거나 시행되는 개정이 여기에 쌓입니다.',
+  row:x=>`<tr><td class="c" data-l="감지일">${esc(x.date)}</td><td class="c" data-l="구분">${esc(x.type)}</td><td class="nm"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a><small>${esc(x.kind||'')}</small>${x.basis?`<details><summary>판단근거</summary><p>${esc(x.snip||'')}</p><p>${esc(x.basis)}</p></details>`:''}</td><td class="c" data-l="시행일">${fd(x.ef)}</td><td data-l="관련도">${lvBadge(x)}</td></tr>`},
+ {id:'rule',t:'고시·입법예고',rows:()=>[...D.admrul.map(a=>({...a,_k:'고시'})),...D.preleg.map(p=>({...p,_k:'입법예고'}))],
+  head:['구분','명칭','소관','일자','비고'],
+  empty:'새로 발령된 감시 대상 고시나 진행 중인 관련 입법예고가 없습니다.',
+  row:x=>x._k==='고시'
+   ?`<tr><td class="c" data-l="구분">고시</td><td class="nm"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a><small>${esc(x.kind||'')}</small></td><td data-l="소관">${esc(x.dept)}</td><td class="c" data-l="일자">발령 ${fd(x.issued)}</td><td class="c" data-l="비고">시행 ${fd(x.ef)}</td></tr>`
+   :`<tr><td class="c" data-l="구분">입법예고</td><td class="nm"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a>${x.new?'<span class="new">신규</span>':''}<small>${esc(x.pntc_no||'')}</small></td><td data-l="소관">${esc(x.dept)}</td><td class="c" data-l="일자">${fd(x.start)} ~ ${fd(x.end)}</td><td class="c" data-l="비고">${x.dday!=null?'마감 D-'+x.dday:''}</td></tr>`},
+ {id:'all',t:'감시 법령 전체',rows:()=>D.watch,
+  head:['분야','법령명','시행일','소관'],
+  row:x=>`<tr><td class="c" data-l="분야">${esc(x.group)}</td><td class="nm"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a><small>${esc(x.kind)} · 공포 ${fd(x.anc)} · ${esc(x.note)}</small></td><td class="c" data-l="시행일">${fd(x.ef)}</td><td data-l="소관">${esc(x.dept)}</td></tr>`},
+];
+const ORDER=n=>/시행규칙$/.test(n)?2:/시행령$/.test(n)?1:0;
+
+function drawTabs(){
+  $('tabs').innerHTML=TABS.map(t=>{const n=t.rows().filter(x=>!t.rel||x.level!=='무관').length;
+    return `<button role="tab" id="t-${t.id}" aria-selected="${t.id===tab}">${t.t}<em>${n}</em></button>`}).join('');
+}
+function drawTable(){
+  const t=TABS.find(x=>x.id===tab)||TABS[0];
+  let rows=t.rows();
+  if(t.id==='all')rows=[...rows].sort((a,b)=>(a.group!=='환경')-(b.group!=='환경')||a.base.localeCompare(b.base,'ko')||ORDER(a.name)-ORDER(b.name));
+  if(group)rows=rows.filter(x=>(x.group||'')===group||x._k);
+  if(q)rows=rows.filter(x=>(x.name||'').includes(q));
+  const hidden=t.rel?rows.filter(x=>x.level==='무관').length:0;
+  if(t.rel&&mine)rows=rows.filter(x=>x.level!=='무관');
+  $('hid').innerHTML=t.rel&&mine&&hidden?`우리 사업장과 무관으로 분류된 ${hidden}건은 숨겼습니다. <button id="showAll">함께 보기</button>`:'';
+  document.querySelector('.seg').style.visibility=t.rel?'visible':'hidden';
+  $('tbl').innerHTML=rows.length
+    ?`<table class="stack"><thead><tr>${t.head.map((h,i)=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(t.row).join('')}</tbody></table>`
+    :`<div class="empty" style="border:1px solid var(--rule)">${esc(t.empty||'조건에 맞는 항목이 없습니다.')}</div>`;
+}
+function drawTimeline(){
+  const t0=dOf(D.today.replace(/-/g,'')),span=365,t1=new Date(t0);t1.setDate(t1.getDate()+span);
+  const items=D.upcoming.filter(x=>x.level!=='무관'&&x.dday<=span&&(!group||x.group===group));
+  const later=D.upcoming.filter(x=>x.level!=='무관'&&x.dday>span).length;
+  const pct=d=>Math.min(100,Math.max(0,(d-t0)/(t1-t0)*100));
+  let months='';for(let i=1;i<=12;i++){const m=new Date(t0.getFullYear(),t0.getMonth()+i,1);if(m>t1)break;
+    const p=pct(m);if(p<96)months+=`<i class="${i%3===1?'q':''}" style="left:${p}%">${m.getMonth()===0?m.getFullYear()+'. ':''}${m.getMonth()+1}월</i>`}
+  const lanes={};items.forEach(x=>{(lanes[x.base]=lanes[x.base]||[]).push(x)});
+  const names=Object.keys(lanes).sort((a,b)=>Math.min(...lanes[a].map(x=>x.dday))-Math.min(...lanes[b].map(x=>x.dday)));
+  if(!names.length){$('tl').innerHTML=`<div class="empty">향후 12개월 안에 시행되는 우리 사업장 관련 개정이 없습니다.</div>`;return}
+  $('tl').innerHTML=`<div class="tl-head"><div class="lbl">법령</div><div class="months">${months}</div></div>`+names.map(n=>{
+    const xs=lanes[n].sort((a,b)=>a.dday-b.dday);let lastP=-99;
+    const dots=xs.map(x=>{const d=dOf(x.ef),p=pct(d),lab=p-lastP>7;if(lab)lastP=p;
+      const cls=x.dday<=30?'near':x.level==='검토'?'chk':'';
+      return `<button class="dot ${cls}" style="left:${p}%" data-k="${esc(x.name+x.ef)}" title="${esc(x.name)} · ${fd(x.ef)} 시행 · D-${x.dday}" aria-label="${esc(x.name)} ${fd(x.ef)} 시행"></button>${lab?`<span class="dl" style="left:${Math.min(Math.max(p,4),95)}%">${d.getMonth()+1}.${d.getDate()}</span>`:''}`}).join('');
+    const subs=[...new Set(xs.map(x=>x.name.replace(n,'').trim()||'법률'))].join(', ');
+    return `<div class="lane"><div class="lbl">${esc(n)}<small>${esc(subs)} · ${xs.length}건</small></div><div class="track"><div class="now" style="left:0"></div>${dots}</div></div>`}).join('');
+  $('tlLead').textContent=`향후 12개월 안에 시행되는 우리 사업장 관련 개정 ${items.length}건입니다${later?` (1년 이후 ${later}건 별도)`:''}. 점을 누르면 아래 표에서 해당 개정을 보여줍니다.`;
+}
+function drawHero(){
+  const up=D.upcoming.filter(x=>x.level!=='무관'),n30=up.filter(x=>x.dday<=30),rec=D.recent.filter(x=>x.level!=='무관');
+  const ev=D.events.filter(x=>x.level!=='무관'),off=D.upcoming.filter(x=>x.level==='무관').length+D.recent.filter(x=>x.level==='무관').length;
+  const next=up[0];
+  $('finding').textContent=next?`${next.base}${next.name!==next.base?' '+next.name.replace(next.base,'').trim():''} 개정, ${fd(next.ef)} 시행 (D-${next.dday})`:'시행을 앞둔 관련 개정이 없습니다';
+  $('sub').textContent=up.length?`우리 사업장 관련 시행 예정 개정 ${up.length}건 중 ${n30.length}건이 30일 안에 시행됩니다.`:'감시 법령에 시행 예정인 관련 개정이 없습니다.';
+  $('basisline').textContent='판정 기준: '+D.site;
+  const fig=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+  $('figs').innerHTML=fig(up.length,'관련 시행 예정')+fig(n30.length,'30일 이내 시행')+fig(rec.length,`최근 ${D.recent_days}일 시행`)+fig(off,'무관 분류');
+  $('upd').textContent=`최종 갱신 ${D.generated}`;
+  if(ev.length){$('alert').hidden=false;$('alertTxt').innerHTML=`<b>오늘 새로 감지된 관련 변경 ${ev.length}건</b> · `+ev.map(e=>esc(e.type+' '+e.name)).join(', ')}
+  $('demo').hidden=!D.demo;
+  $('kw').textContent=`감시 대상: 법률 ${D.law_count}개(시행령·시행규칙 포함), 고시 ${D.rule_count}종 · 관련 키워드 ${D.keywords.include}개, 무관 키워드 ${D.keywords.exclude}개`;
+  $('errs').innerHTML=D.errors.length?`<p class="err">조회 오류 ${D.errors.length}건 (다음 갱신 때 다시 조회): ${D.errors.map(esc).join(' / ')}</p>`:'';
+}
+
+const DEPT={'환경':'산세·도금생산팀, 정비팀','안전보건':'전 부서'};
+const pad=n=>String(n).padStart(2,'0');
+const ymdS=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+const md=s=>{s=String(s||'').replace(/\D/g,'');return s.length===8?`${+s.slice(4,6)}.${+s.slice(6)}`:''};
+const dot=s=>{s=String(s||'').replace(/\D/g,'');return s.length===8?`${s.slice(0,4)}.${+s.slice(4,6)}.${+s.slice(6)}`:''};
+const oneLine=x=>{const t=(x.ai&&x.ai['요약'])||x.snip||'';let c=t.replace(/\s+/g,' ').replace(/^.*?개정이유(\s*및\s*주요내용)?\s*/,'').trim();if(c.startsWith(x.name))c=c.slice(x.name.length).trim();c=c.replace(/^<[^>]*>\s*/,'').replace(/^\[[^\]]*\]\s*/,'');const m=c.match(/^.{0,90}?(?:함|임|것임|하려는 것)[.。]?/);return (m?m[0]:c.slice(0,90)+(c.length>90?'…':''))};
+let mailEdited=false;
+function period(){
+  const t=dOf(D.today.replace(/-/g,'')),v=$('mPer').value;let a,b;
+  if(v==='7'){b=new Date(t);a=new Date(t);a.setDate(a.getDate()-6)}
+  else{a=new Date(t);a.setDate(a.getDate()-((a.getDay()+6)%7));if(v==='last')a.setDate(a.getDate()-7);b=new Date(a);b.setDate(b.getDate()+6)}
+  return [a,b];
+}
+function buildMail(){
+  if(!D)return;
+  const [a,b]=period(),A=ymdS(a),B=ymdS(b),aud=$('mAud').value,AUTH=D.author||'업무지원팀 형창민';
+  const inW=s=>{s=String(s||'').replace(/\D/g,'');return s>=A&&s<=B};
+  const keep=x=>x.level!=='무관';
+  const done=D.recent.filter(x=>inW(x.ef)&&keep(x));
+  const histKeys=new Set(D.history.filter(h=>inW((h.date||'').replace(/-/g,''))).map(h=>h.name+h.ef));
+  const newly=D.upcoming.filter(x=>keep(x)&&(histKeys.has(x.name+x.ef)||inW(x.anc)));
+  const soon=D.upcoming.filter(x=>keep(x)&&x.dday<=30&&!newly.includes(x));
+  const chk=[...new Map([...done,...newly,...soon].filter(x=>x.level==='검토').map(x=>[x.name,x])).values()];
+  const rules=D.admrul.filter(r=>inW(r.issued)),pre=D.preleg||[];
+  const range=`${a.getMonth()+1}.${a.getDate()}~${b.getMonth()+1}.${b.getDate()}`;
+  const total=done.length+newly.length+soon.length;
+  $('mSubj').value=`[EHS 법규] 주간 환경·안전 법령 개정 현황 공유 (${range})`;
+  const line=(x,extra)=>{let s=`  - ${x.name} (${extra})`;const o=oneLine(x);if(o)s+=`\n    ${o}`;if(aud==='dept')s+=`\n    관련 부서: ${DEPT[x.group]||'관련 부서'}`;if(x.level==='검토')s+=`\n    ※ 적용 여부 확인 중`;return s};
+  const L=[];
+  if(aud==='lead'){L.push('팀장님, 안녕하십니까.',`${AUTH.split(' ')[0]} ${AUTH.split(' ').slice(1).join(' ')}입니다.`,'',`금주(${range}) 우리 공장에 적용되는 환경·안전 법령 개정 현황을 아래와 같이 보고드립니다.`)}
+  else{L.push('관련 부서 담당자분들께,','',`${AUTH}입니다.`,`금주(${range}) 우리 공장에 적용되는 환경·안전 법령 개정 사항을 공유드립니다.`,'해당 부서 업무와 관련된 내용이 있으면 확인 부탁드립니다.')}
+  L.push('');
+  let n=1;
+  L.push(`${n++}. 금주 시행된 개정 (${done.length}건)`);
+  L.push(done.length?done.map(x=>line(x,`${dot(x.ef)} 시행, ${x.kind}`)).join('\n'):'  - 해당 없음');L.push('');
+  L.push(`${n++}. 금주 새로 공포된 개정 (${newly.length}건)`);
+  L.push(newly.length?newly.map(x=>line(x,`${dot(x.ef)} 시행 예정, D-${x.dday}`)).join('\n'):'  - 해당 없음');L.push('');
+  L.push(`${n++}. 30일 이내 시행 예정 (${soon.length}건)`);
+  L.push(soon.length?soon.map(x=>line(x,`${dot(x.ef)} 시행, D-${x.dday}`)).join('\n'):'  - 해당 없음');L.push('');
+  if(rules.length||pre.length){L.push(`${n++}. 고시·입법예고`);rules.forEach(r=>L.push(`  - [고시] ${r.name} (${dot(r.issued)} 발령, ${dot(r.ef)} 시행)`));pre.forEach(p=>L.push(`  - [입법예고] ${p.name} (의견제출 마감 ${dot(p.end)})`));L.push('')}
+  if(aud==='lead'){L.push(`${n++}. 검토 의견`);
+    if(!total)L.push('  - 금주 우리 공장 관련 개정 사항은 없습니다.');
+    else{if(soon.length)L.push(`  - 30일 내 시행되는 ${soon.length}건은 시행일 전 현장 적용 여부를 확인하겠습니다.`);
+      if(chk.length)L.push(`  - 적용 여부가 불분명한 ${chk.length}건(${[...new Set(chk.map(x=>x.base))].join(', ')})은 원문 검토 후 별도 보고드리겠습니다.`);
+      if(!soon.length&&!chk.length)L.push('  - 즉시 조치가 필요한 사항은 없으며, 시행일에 맞춰 관리하겠습니다.')}
+    L.push('')}
+  L.push('세부 내용과 원문 링크는 법규 모니터링 사이트에서 확인하실 수 있습니다.');
+  L.push(`(관련도는 개정 이유를 사업장 종별·공정과 대조한 자동 분류이며, 최종 적용 여부는 원문 기준으로 확인합니다.)`,'');
+  L.push(aud==='lead'?'감사합니다.':'감사합니다.',`${AUTH} 드림`);
+  $('mBody').value=L.join('\n');mailEdited=false;updMailto();
+}
+function updMailto(){
+  const to=$('mTo').value.trim();
+  $('mailto').href=`mailto:${encodeURIComponent(to).replace(/%2C/g,',').replace(/%40/g,'@')}?subject=${encodeURIComponent($('mSubj').value)}&body=${encodeURIComponent($('mBody').value)}`;
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){
+    const ta=$('mBody');const old=ta.value;ta.value=t;ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}ta.value=old;return ok}
+}
+['mAud','mPer'].forEach(id=>$(id).addEventListener('change',()=>{try{localStorage.setItem('lw-mail',JSON.stringify({aud:$('mAud').value,to:$('mTo').value}))}catch(e){}buildMail()}));
+$('mTo').addEventListener('input',()=>{try{localStorage.setItem('lw-mail',JSON.stringify({aud:$('mAud').value,to:$('mTo').value}))}catch(e){}updMailto()});
+$('mSubj').addEventListener('input',updMailto);
+$('mBody').addEventListener('input',()=>{mailEdited=true;updMailto()});
+$('reset').addEventListener('click',buildMail);
+const flash=t=>{$('cpMsg').textContent=t;setTimeout(()=>$('cpMsg').textContent='',2500)};
+$('cpAll').addEventListener('click',async()=>{flash(await copyText(`제목: ${$('mSubj').value}\n\n${$('mBody').value}`)?'복사했습니다. 메일에 붙여 넣으세요.':'복사가 막혀 있습니다. 본문을 직접 선택해 복사하세요.')});
+$('cpBody').addEventListener('click',async()=>{flash(await copyText($('mBody').value)?'본문을 복사했습니다.':'복사가 막혀 있습니다. 본문을 직접 선택해 복사하세요.')});
+try{const m=JSON.parse(localStorage.getItem('lw-mail')||'{}');if(m.aud)$('mAud').value=m.aud;if(m.to)$('mTo').value=m.to}catch(e){}
+function sync(){
+  $('fMine').setAttribute('aria-pressed',mine);$('fAll').setAttribute('aria-pressed',!mine);$('fGroup').value=group;
+  drawTabs();drawTable();drawTimeline();save();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id.startsWith('t-')){tab=b.id.slice(2);sync()}
+  else if(b.id==='fMine'){mine=true;sync()}else if(b.id==='fAll'||b.id==='showAll'){mine=false;sync()}
+  else if(b.classList.contains('dot')){tab='up';q='';$('fQ').value='';sync();
+    const r=[...document.querySelectorAll('#tbl tr[data-k]')].find(r=>r.dataset.k===b.dataset.k);
+    if(r){r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1600)}}
+});
+$('fGroup').addEventListener('change',e=>{group=e.target.value;sync()});
+$('fQ').addEventListener('input',e=>{q=e.target.value.trim();drawTable()});
+
+(document.getElementById('lw-data')?Promise.resolve(JSON.parse(document.getElementById('lw-data').textContent)):fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})).then(d=>{
+  D=d;const today=new Set(d.events.map(e=>e.name+e.ef));
+  [...d.upcoming,...d.recent].forEach(x=>{x.isNew=today.has(x.name+x.ef)});
+  drawHero();sync();buildMail();
+}).catch(err=>{$('tl').innerHTML=`<div class="empty">데이터를 불러오지 못했습니다 (${esc(err.message)}).</div>`;$('upd').textContent='데이터 없음'});
+}
+</script>
+</body>
+</html>
