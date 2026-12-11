@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>법규 모니터링</title>
-<meta name="claude:search" content="삼우 당진공장 환경·안전 법규 모니터링 포털. 국가법령정보센터 공공 API로 매일 아침 갱신되는 사업장 적용 법령의 시행 예정 개정, 최근 시행 개정, 고시와 입법예고를 관련도별로 보여주고, 팀장 보고용·부서 공유용 주간 메일 본문을 만들어 복사할 수 있다. 흰 상단 바에 로고, 남색 띠에 요약 수치, 시행 일정 타임라인과 표 중심의 사내 포털 형태. 법규 등록부, 컴플라이언스 대시보드, 법령 개정 알리미.">
+<meta name="claude:search" content="삼우 당진공장 환경·안전 법규 모니터링 포털. 국가법령정보센터 공공 API로 매일 아침 갱신되는 사업장 적용 법령의 시행 예정 개정, 최근 시행 개정, 고시와 입법예고를 관련도별로 보여준다. 흰 상단 바에 로고, 남색 띠에 요약 수치, 시행 일정 타임라인과 표 중심의 사내 포털 형태. 법규 등록부, 컴플라이언스 대시보드, 법령 개정 알리미.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* VOICE work: 사내 EHS 포털, 차분하고 정돈된 표
@@ -136,49 +136,6 @@ details ul{margin:4px 0 0 18px;padding:0;color:var(--ink)}
 .err{font-size:13px;color:var(--red);margin:10px 0 0}
 @media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left;flex:none}.stack td.nm{display:block;text-align:left}.stack td.nm::before{display:none}}
 </style>
-<style>
-.mail{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;border:1px solid var(--rule);background:var(--sf);padding:18px}
-.mail label{display:block;font-size:13px;color:var(--mut);margin:0 0 4px}
-.mail .fld{margin-bottom:14px}
-.mail select,.mail input{width:100%}
-.mail textarea{width:100%;min-height:340px;font:14px/1.6 Pretendard,"Malgun Gothic",sans-serif;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:12px;resize:vertical}
-.mail textarea:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
-.btn{font:inherit;font-size:14px;min-height:42px;padding:0 16px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
-.btn.sub{background:var(--bg);color:var(--ink);border-color:var(--rule)}
-.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.ok{font-size:13px;color:var(--blue)}
-.mail .hint{font-size:12px;color:var(--mut);margin:6px 0 0}
-@media(max-width:760px){.mail{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="sec" id="weekly"><div class="wrap">
-<h2>주간 공유 메일</h2>
-<p class="lead">기간과 받는 사람을 고르면 메일 제목과 본문이 만들어집니다. 본문은 직접 고칠 수 있고, 복사해서 메일에 붙여 넣으면 됩니다.</p>
-<div class="mail">
-<div>
-<div class="fld"><label for="mAud">받는 사람</label>
-<select id="mAud"><option value="lead">팀장 보고용</option><option value="dept">관련 부서 공유용</option></select></div>
-<div class="fld"><label for="mPer">기간</label>
-<select id="mPer"><option value="this">이번 주 (월~일)</option><option value="last">지난주</option><option value="7">최근 7일</option></select></div>
-<div class="fld"><label for="mTo">받는 사람 메일 주소 (선택, 쉼표로 구분)</label>
-<input id="mTo" type="text" placeholder="예: teamlead@samwoogroup.co.kr" autocomplete="off"></div>
-<div class="fld"><label for="mSubj">제목</label><input id="mSubj" type="text"></div>
-<p class="hint">관련도가 "무관"인 개정은 메일에서 빠지고, "확인 필요"는 항목 아래에 표시가 붙습니다.</p>
-</div>
-<div>
-<label for="mBody">본문</label>
-<textarea id="mBody" spellcheck="false"></textarea>
-<div class="acts">
-<button class="btn" id="cpAll">제목·본문 복사</button>
-<button class="btn sub" id="cpBody">본문만 복사</button>
-<button class="btn sub" id="reset">다시 만들기</button>
-<a class="btn sub" id="mailto" href="#" style="display:inline-flex;align-items:center;text-decoration:none">메일 앱으로 열기</a>
-<span class="ok" id="cpMsg" role="status"></span>
-</div>
-</div>
-</div>
-</div></section>
-
 <section class="sec" id="list"><div class="wrap">
 <div class="tabs" role="tablist" id="tabs"></div>
 <div class="bar">
@@ -303,74 +260,6 @@ function drawHero(){
   $('errs').innerHTML=D.errors.length?`<p class="err">조회 오류 ${D.errors.length}건 (다음 갱신 때 다시 조회): ${D.errors.map(esc).join(' / ')}</p>`:'';
 }
 
-const DEPT={'환경':'산세·도금생산팀, 정비팀','안전보건':'전 부서'};
-const pad=n=>String(n).padStart(2,'0');
-const ymdS=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
-const md=s=>{s=String(s||'').replace(/\D/g,'');return s.length===8?`${+s.slice(4,6)}.${+s.slice(6)}`:''};
-const dot=s=>{s=String(s||'').replace(/\D/g,'');return s.length===8?`${s.slice(0,4)}.${+s.slice(4,6)}.${+s.slice(6)}`:''};
-const oneLine=x=>{const t=(x.ai&&x.ai['요약'])||x.snip||'';let c=t.replace(/\s+/g,' ').replace(/^.*?개정이유(\s*및\s*주요내용)?\s*/,'').trim();if(c.startsWith(x.name))c=c.slice(x.name.length).trim();c=c.replace(/^<[^>]*>\s*/,'').replace(/^\[[^\]]*\]\s*/,'');const m=c.match(/^.{0,90}?(?:함|임|것임|하려는 것)[.。]?/);return (m?m[0]:c.slice(0,90)+(c.length>90?'…':''))};
-let mailEdited=false;
-function period(){
-  const t=dOf(D.today.replace(/-/g,'')),v=$('mPer').value;let a,b;
-  if(v==='7'){b=new Date(t);a=new Date(t);a.setDate(a.getDate()-6)}
-  else{a=new Date(t);a.setDate(a.getDate()-((a.getDay()+6)%7));if(v==='last')a.setDate(a.getDate()-7);b=new Date(a);b.setDate(b.getDate()+6)}
-  return [a,b];
-}
-function buildMail(){
-  if(!D)return;
-  const [a,b]=period(),A=ymdS(a),B=ymdS(b),aud=$('mAud').value,AUTH=D.author||'업무지원팀 형창민';
-  const inW=s=>{s=String(s||'').replace(/\D/g,'');return s>=A&&s<=B};
-  const keep=x=>x.level!=='무관';
-  const done=D.recent.filter(x=>inW(x.ef)&&keep(x));
-  const histKeys=new Set(D.history.filter(h=>inW((h.date||'').replace(/-/g,''))).map(h=>h.name+h.ef));
-  const newly=D.upcoming.filter(x=>keep(x)&&(histKeys.has(x.name+x.ef)||inW(x.anc)));
-  const soon=D.upcoming.filter(x=>keep(x)&&x.dday<=30&&!newly.includes(x));
-  const chk=[...new Map([...done,...newly,...soon].filter(x=>x.level==='검토').map(x=>[x.name,x])).values()];
-  const rules=D.admrul.filter(r=>inW(r.issued)),pre=D.preleg||[];
-  const range=`${a.getMonth()+1}.${a.getDate()}~${b.getMonth()+1}.${b.getDate()}`;
-  const total=done.length+newly.length+soon.length;
-  $('mSubj').value=`[EHS 법규] 주간 환경·안전 법령 개정 현황 공유 (${range})`;
-  const line=(x,extra)=>{let s=`  - ${x.name} (${extra})`;const o=oneLine(x);if(o)s+=`\n    ${o}`;if(aud==='dept')s+=`\n    관련 부서: ${DEPT[x.group]||'관련 부서'}`;if(x.level==='검토')s+=`\n    ※ 적용 여부 확인 중`;return s};
-  const L=[];
-  if(aud==='lead'){L.push('팀장님, 안녕하십니까.',`${AUTH.split(' ')[0]} ${AUTH.split(' ').slice(1).join(' ')}입니다.`,'',`금주(${range}) 우리 공장에 적용되는 환경·안전 법령 개정 현황을 아래와 같이 보고드립니다.`)}
-  else{L.push('관련 부서 담당자분들께,','',`${AUTH}입니다.`,`금주(${range}) 우리 공장에 적용되는 환경·안전 법령 개정 사항을 공유드립니다.`,'해당 부서 업무와 관련된 내용이 있으면 확인 부탁드립니다.')}
-  L.push('');
-  let n=1;
-  L.push(`${n++}. 금주 시행된 개정 (${done.length}건)`);
-  L.push(done.length?done.map(x=>line(x,`${dot(x.ef)} 시행, ${x.kind}`)).join('\n'):'  - 해당 없음');L.push('');
-  L.push(`${n++}. 금주 새로 공포된 개정 (${newly.length}건)`);
-  L.push(newly.length?newly.map(x=>line(x,`${dot(x.ef)} 시행 예정, D-${x.dday}`)).join('\n'):'  - 해당 없음');L.push('');
-  L.push(`${n++}. 30일 이내 시행 예정 (${soon.length}건)`);
-  L.push(soon.length?soon.map(x=>line(x,`${dot(x.ef)} 시행, D-${x.dday}`)).join('\n'):'  - 해당 없음');L.push('');
-  if(rules.length||pre.length){L.push(`${n++}. 고시·입법예고`);rules.forEach(r=>L.push(`  - [고시] ${r.name} (${dot(r.issued)} 발령, ${dot(r.ef)} 시행)`));pre.forEach(p=>L.push(`  - [입법예고] ${p.name} (의견제출 마감 ${dot(p.end)})`));L.push('')}
-  if(aud==='lead'){L.push(`${n++}. 검토 의견`);
-    if(!total)L.push('  - 금주 우리 공장 관련 개정 사항은 없습니다.');
-    else{if(soon.length)L.push(`  - 30일 내 시행되는 ${soon.length}건은 시행일 전 현장 적용 여부를 확인하겠습니다.`);
-      if(chk.length)L.push(`  - 적용 여부가 불분명한 ${chk.length}건(${[...new Set(chk.map(x=>x.base))].join(', ')})은 원문 검토 후 별도 보고드리겠습니다.`);
-      if(!soon.length&&!chk.length)L.push('  - 즉시 조치가 필요한 사항은 없으며, 시행일에 맞춰 관리하겠습니다.')}
-    L.push('')}
-  L.push('세부 내용과 원문 링크는 법규 모니터링 사이트에서 확인하실 수 있습니다.');
-  L.push(`(관련도는 개정 이유를 사업장 종별·공정과 대조한 자동 분류이며, 최종 적용 여부는 원문 기준으로 확인합니다.)`,'');
-  L.push(aud==='lead'?'감사합니다.':'감사합니다.',`${AUTH} 드림`);
-  $('mBody').value=L.join('\n');mailEdited=false;updMailto();
-}
-function updMailto(){
-  const to=$('mTo').value.trim();
-  $('mailto').href=`mailto:${encodeURIComponent(to).replace(/%2C/g,',').replace(/%40/g,'@')}?subject=${encodeURIComponent($('mSubj').value)}&body=${encodeURIComponent($('mBody').value)}`;
-}
-async function copyText(t){
-  try{await navigator.clipboard.writeText(t);return true}catch(e){
-    const ta=$('mBody');const old=ta.value;ta.value=t;ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}ta.value=old;return ok}
-}
-['mAud','mPer'].forEach(id=>$(id).addEventListener('change',()=>{try{localStorage.setItem('lw-mail',JSON.stringify({aud:$('mAud').value,to:$('mTo').value}))}catch(e){}buildMail()}));
-$('mTo').addEventListener('input',()=>{try{localStorage.setItem('lw-mail',JSON.stringify({aud:$('mAud').value,to:$('mTo').value}))}catch(e){}updMailto()});
-$('mSubj').addEventListener('input',updMailto);
-$('mBody').addEventListener('input',()=>{mailEdited=true;updMailto()});
-$('reset').addEventListener('click',buildMail);
-const flash=t=>{$('cpMsg').textContent=t;setTimeout(()=>$('cpMsg').textContent='',2500)};
-$('cpAll').addEventListener('click',async()=>{flash(await copyText(`제목: ${$('mSubj').value}\n\n${$('mBody').value}`)?'복사했습니다. 메일에 붙여 넣으세요.':'복사가 막혀 있습니다. 본문을 직접 선택해 복사하세요.')});
-$('cpBody').addEventListener('click',async()=>{flash(await copyText($('mBody').value)?'본문을 복사했습니다.':'복사가 막혀 있습니다. 본문을 직접 선택해 복사하세요.')});
-try{const m=JSON.parse(localStorage.getItem('lw-mail')||'{}');if(m.aud)$('mAud').value=m.aud;if(m.to)$('mTo').value=m.to}catch(e){}
 function sync(){
   $('fMine').setAttribute('aria-pressed',mine);$('fAll').setAttribute('aria-pressed',!mine);$('fGroup').value=group;
   drawTabs();drawTable();drawTimeline();save();
@@ -389,7 +278,7 @@ $('fQ').addEventListener('input',e=>{q=e.target.value.trim();drawTable()});
 (document.getElementById('lw-data')?Promise.resolve(JSON.parse(document.getElementById('lw-data').textContent)):fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})).then(d=>{
   D=d;const today=new Set(d.events.map(e=>e.name+e.ef));
   [...d.upcoming,...d.recent].forEach(x=>{x.isNew=today.has(x.name+x.ef)});
-  drawHero();sync();buildMail();
+  drawHero();sync();
 }).catch(err=>{$('tl').innerHTML=`<div class="empty">데이터를 불러오지 못했습니다 (${esc(err.message)}).</div>`;$('upd').textContent='데이터 없음'});
 }
 </script>
