@@ -1,6 +1,6 @@
 {
 "demo": false,
-"generated": "2026-12-16 00:46",
+"generated": "2026-12-16 18:38",
 "today": "2026-12-16",
 "site": "당진2공장 / 통합허가 / 대기 2종(총량관리) / 수질 3종 / 산세·용융아연도금 / 폐기물 배출자",
 "author": "업무지원팀 형창민",
@@ -534,7 +534,19 @@
 "ai": null
 }
 ],
-"admrul": [],
+"admrul": [
+{
+"key": "2100000281328",
+"name": "대기오염공정시험기준",
+"type": "국립환경과학원고시",
+"issued": "20260608",
+"ef": "20260608",
+"kind": "일부개정",
+"dept": "국립환경과학원",
+"link": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000281328",
+"date": "2026-12-16"
+}
+],
 "preleg": [],
 "watch": [
 {
@@ -934,7 +946,19 @@
 "base": "위험물안전관리법"
 }
 ],
-"history": [],
+"history": [
+{
+"date": "2026-12-16",
+"type": "고시 개정",
+"name": "대기오염공정시험기준",
+"kind": "일부개정",
+"anc": "20260608",
+"ef": "20260608",
+"link": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000281328",
+"group": "행정규칙",
+"impact": ""
+}
+],
 "errors": [],
 "keywords": {
 "include": 71,
