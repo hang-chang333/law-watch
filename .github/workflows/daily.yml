@@ -2,7 +2,9 @@ name: 법규 모니터링 갱신
 
 on:
   schedule:
-    - cron: "46 21 * * *"   # UTC 21:46 = 한국시간 매일 06:46
+    - cron: "46 21 * * *"   # 한국시간 06:46
+    - cron: "46 1 * * *"    # 한국시간 10:46 (아침에 실패했을 때 재시도)
+    - cron: "46 6 * * *"    # 한국시간 15:46 (재시도)
   workflow_dispatch: {}      # Actions 탭에서 수동 실행 가능
 
 permissions:
@@ -20,7 +22,7 @@ jobs:
         env:
           LAW_OC: ${{ secrets.LAW_OC || 'samwooehs' }}
           LAWMAKING_OC: ${{ secrets.LAWMAKING_OC }}
-        run: python law_watch.py --no-mail --out docs
+        run: python law_watch.py --no-mail --once-per-day --out docs
       - name: 결과 저장
         run: |
           git config user.name "law-watch-bot"

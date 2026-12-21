@@ -134,6 +134,7 @@ details p{margin:6px 0 0;color:var(--ink);max-width:80ch}
 details ul{margin:4px 0 0 18px;padding:0;color:var(--ink)}
 .new{font-size:11px;font-weight:700;color:#fff;background:var(--red);padding:1px 6px;margin-left:6px;vertical-align:1px}
 .err{font-size:13px;color:var(--red);margin:10px 0 0}
+.errd{font-size:13px;color:var(--mut);margin-top:12px}.errd summary{color:var(--mut)}.errd p{font-size:12px;color:var(--mut)}
 @media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left;flex:none}.stack td.nm{display:block;text-align:left}.stack td.nm::before{display:none}}
 </style>
 <section class="sec" id="list"><div class="wrap">
@@ -257,7 +258,7 @@ function drawHero(){
   if(ev.length){$('alert').hidden=false;$('alertTxt').innerHTML=`<b>오늘 새로 감지된 관련 변경 ${ev.length}건</b> · `+ev.map(e=>esc(e.type+' '+e.name)).join(', ')}
   $('demo').hidden=!D.demo;
   $('kw').textContent=`감시 대상: 법률 ${D.law_count}개(시행령·시행규칙 포함), 고시 ${D.rule_count}종 · 관련 키워드 ${D.keywords.include}개, 무관 키워드 ${D.keywords.exclude}개`;
-  $('errs').innerHTML=D.errors.length?`<p class="err">조회 오류 ${D.errors.length}건 (다음 갱신 때 다시 조회): ${D.errors.map(esc).join(' / ')}</p>`:'';
+  $('errs').innerHTML=D.errors.length?`<details class="errd"><summary>일부 법령(${D.errors.length}건)은 이번에 조회되지 않아 직전 조회 결과로 표시했습니다. 다음 갱신 때 다시 조회합니다.</summary><p>${D.errors.map(esc).join('<br>')}</p></details>`:'';
 }
 
 function sync(){

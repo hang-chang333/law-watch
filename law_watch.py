@@ -89,12 +89,15 @@ class LiveSource:
         self.lawmaking_oc = lawmaking_oc
 
     def _get(self, url: str, params: dict) -> bytes:
-        full = url + "?" + urllib.parse.urlencode(params)
-        req = urllib.request.Request(full, headers={"User-Agent": "law-watch/1.0"})
+        qs = "?" + urllib.parse.urlencode(params)
+        urls = [url + qs]
+        if url.startswith("http://"):
+            urls.append("https://" + url[len("http://"):] + qs)  # http가 막힐 때 https로 재시도
         last = None
-        for attempt in range(4):  # 503 등 일시 오류 대비 재시도
+        for attempt in range(4):  # 503·시간 초과 등 일시 오류 대비 재시도
             if attempt:
                 time.sleep(5 * attempt)
+            req = urllib.request.Request(urls[attempt % len(urls)], headers={"User-Agent": "law-watch/1.0"})
             try:
                 with urllib.request.urlopen(req, timeout=30) as r:
                     data = r.read()
@@ -406,12 +409,19 @@ def run_check(cfg: dict, src, state: dict, today: dt.date, demo_ai: dict | None 
     # 1) 법령: 개정 공포 / 시행 개시
     for item in cfg["laws"]:
         q = item["query"]
+        cache_rows = state.setdefault("last_rows", {})
+        live = True
         try:
             rows = parse_eflaw(src.eflaw(q), q)
+            cache_rows[q] = [dict(r) for r in rows]
         except Exception as e:
             result["errors"].append(f"{q}: {e}")
-            continue
-        if not rows:
+            result["failed_laws"] = result.get("failed_laws", 0) + 1
+            if not cache_rows.get(q):
+                continue
+            rows = [dict(r) for r in cache_rows[q]]  # 직전 성공 결과로 표시
+            live = False
+        if live and not rows:
             result["errors"].append(f"{q}: 조회 결과 없음 (법령명 확인 필요)")
         first_time = q not in state["laws"]
         seen = state["laws"].setdefault(q, {})
@@ -419,12 +429,13 @@ def run_check(cfg: dict, src, state: dict, today: dt.date, demo_ai: dict | None 
             r["group"], r["note"] = item["group"], item["note"]
             prev = seen.get(r["key"])
             ev_type = None
-            if not first_time:
+            if live and not first_time:
                 if prev is None:
                     ev_type = "개정 공포" if r["status"] == "시행예정" else "개정 공포·시행"
                 elif prev.get("status") == "시행예정" and r["status"] == "현행":
                     ev_type = "시행 개시"
-            seen[r["key"]] = {"status": r["status"], "name": r["name"], "ef": r["ef"]}
+            if live:
+                seen[r["key"]] = {"status": r["status"], "name": r["name"], "ef": r["ef"]}
             upcoming = r["status"] == "시행예정" and (ymd(r["ef"]) or today) >= today
             efd = ymd(r["ef"])
             recent = (r["status"] == "현행" and efd is not None
@@ -766,6 +777,7 @@ def main() -> int:
     ap.add_argument("--no-mail", action="store_true", help="메일 대신 미리보기 파일만 저장")
     ap.add_argument("--demo", action="store_true", help="예시 데이터로 미리보기 생성")
     ap.add_argument("--today", help="기준일 YYYY-MM-DD (시험용)")
+    ap.add_argument("--once-per-day", action="store_true", help="오늘 이미 정상 갱신됐으면 건너뜀")
     args = ap.parse_args()
 
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
@@ -793,7 +805,15 @@ def main() -> int:
             return 2
         state_path = Path(args.state)
         state = load_state(state_path)
+        if args.once_per_day and state.get("last_ok_date") == today.isoformat():
+            log("오늘은 이미 정상 갱신됨. 건너뜀")
+            return 0
         res = run_check(cfg, LiveSource(law_oc, os.environ.get("LAWMAKING_OC")), state, today)
+        if res.get("failed_laws", 0) >= len(cfg["laws"]):
+            log("법령 조회가 전부 실패해 사이트와 기록을 그대로 둠 (다음 실행 때 재시도)")
+            return 0
+        if not res["errors"]:
+            state["last_ok_date"] = today.isoformat()
         save_state(state_path, state)
 
     subject, body = build_mail(cfg, res, today, args.demo)
