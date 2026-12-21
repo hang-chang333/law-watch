@@ -180,12 +180,25 @@ def parse_eflaw(raw: bytes, query: str) -> list[dict]:
     return rows
 
 
-def parse_admrul(raw: bytes, query: str) -> list[dict]:
+def norm_name(t: str) -> str:
+    return re.sub(r"\s+", "", t.replace("ㆍ", "·").replace("・", "·"))
+
+
+def rule_query(name: str) -> str:
+    """고시 정식 명칭에서 검색어를 뽑는다 (가운뎃점·괄호 앞까지)."""
+    q = re.split(r"[·ㆍ(]", name)[0].strip()
+    return q[:30] if len(q) >= 4 else name
+
+
+def parse_admrul(raw: bytes, query: str, exact: str | None = None) -> list[dict]:
     root = ET.fromstring(raw)
     rows = []
     for el in root.iter("admrul"):
         name = child(el, "행정규칙명")
-        if query.replace(" ", "") not in name.replace(" ", ""):
+        if exact is not None:
+            if norm_name(name) != norm_name(exact):
+                continue
+        elif query.replace(" ", "") not in name.replace(" ", ""):
             continue
         seq = child(el, "행정규칙일련번호")
         rows.append({
@@ -459,20 +472,38 @@ def run_check(cfg: dict, src, state: dict, today: dt.date, demo_ai: dict | None 
                 result["watch"].append(r)
         log(f"{q}: {len(rows)}건 확인{' (최초 기준점 저장)' if first_time else ''}")
 
-    # 2) 행정규칙(고시·훈령·예규)
-    for q in cfg.get("admin_rules", []):
+    # 2) 행정규칙(고시·훈령·예규): config에 정식 명칭으로 지정한 것만
+    rule_cache = state.setdefault("last_rules", {})
+    for item in cfg.get("admin_rules", []):
+        if isinstance(item, str):
+            item = {"name": item, "group": "", "note": "", "match": "contains"}
+        name = item["name"]
+        exact = None if item.get("match") == "contains" else name
+        live = True
         try:
-            rows = parse_admrul(src.admrul(q), q)
+            rows = parse_admrul(src.admrul(rule_query(name) if exact else name), name, exact)
+            rule_cache[name] = rows
         except Exception as e:
-            result["errors"].append(f"고시 {q}: {e}")
-            continue
-        first_time = q not in state["admrul"]
-        seen = state["admrul"].setdefault(q, [])
+            result["errors"].append(f"고시 {name}: {e}")
+            rows, live = rule_cache.get(name, []), False
+        if live and not rows:
+            result["errors"].append(f"고시 {name}: 조회 결과 없음 (명칭 확인 필요)")
+        first_time = name not in state["admrul"]
+        seen = state["admrul"].setdefault(name, [])
+        new_keys = set()
         for r in rows:
-            if r["key"] not in seen:
+            if live and r["key"] not in seen:
                 seen.append(r["key"])
                 if not first_time:
-                    result["admrul"].append(dict(r, date=today.isoformat()))
+                    new_keys.add(r["key"])
+                    result["admrul"].append(dict(r, date=today.isoformat(),
+                                                 group=item.get("group", ""), note=item.get("note", "")))
+        if rows:  # 현행 고시 목록 (발령일 최신 1건)
+            cur = max(rows, key=lambda r: r["issued"])
+            d = ymd(cur["issued"])
+            result.setdefault("rules", []).append(dict(
+                cur, group=item.get("group", ""), note=item.get("note", ""),
+                ago=(today - d).days if d else None, new=cur["key"] in new_keys))
 
     # 3) 입법예고 (진행 중)
     try:
@@ -685,6 +716,7 @@ def build_site_data(cfg: dict, res: dict, state: dict, today: dt.date, demo: boo
         "upcoming": [site_item(u) for u in res["upcoming"]],
         "recent": [site_item(r) for r in sorted(res["recent"], key=lambda x: x["ago"])],
         "admrul": res["admrul"],
+        "rules": sorted(res.get("rules", []), key=lambda r: r["issued"], reverse=True),
         "preleg": [dict(p, new=p in res["preleg_new"]) for p in res["preleg_open"]],
         "watch": [{k: w.get(k, "") for k in ("name", "group", "kind", "anc", "ef", "dept", "note", "link")}
                   | {"base": law_base(w["name"])} for w in res["watch"]],

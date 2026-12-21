@@ -196,12 +196,12 @@ const TABS=[
   head:['감지일','구분','법령명','시행일','관련도'],
   empty:'아직 감지된 변경이 없습니다. 첫 조회일에 기준을 저장하고, 다음 날부터 새로 공포되거나 시행되는 개정이 여기에 쌓입니다.',
   row:x=>`<tr><td class="c" data-l="감지일">${esc(x.date)}</td><td class="c" data-l="구분">${esc(x.type)}</td><td class="nm"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a><small>${esc(x.kind||'')}</small>${x.basis?`<details><summary>판단근거</summary><p>${esc(x.snip||'')}</p><p>${esc(x.basis)}</p></details>`:''}</td><td class="c" data-l="시행일">${fd(x.ef)}</td><td data-l="관련도">${lvBadge(x)}</td></tr>`},
- {id:'rule',t:'고시·입법예고',rows:()=>[...D.admrul.map(a=>({...a,_k:'고시'})),...D.preleg.map(p=>({...p,_k:'입법예고'}))],
-  head:['구분','명칭','소관','일자','비고'],
-  empty:'새로 발령된 감시 대상 고시나 진행 중인 관련 입법예고가 없습니다.',
+ {id:'rule',t:'고시·입법예고',rows:()=>[...(D.rules||D.admrul).map(a=>({...a,_k:'고시'})),...(D.preleg||[]).map(p=>({...p,_k:'입법예고'}))],
+  head:['구분','명칭','소관','발령일','시행일'],
+  empty:'감시 중인 고시와 진행 중인 관련 입법예고가 없습니다.',
   row:x=>x._k==='고시'
-   ?`<tr><td class="c" data-l="구분">고시</td><td class="nm"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a><small>${esc(x.kind||'')}</small></td><td data-l="소관">${esc(x.dept)}</td><td class="c" data-l="일자">발령 ${fd(x.issued)}</td><td class="c" data-l="비고">시행 ${fd(x.ef)}</td></tr>`
-   :`<tr><td class="c" data-l="구분">입법예고</td><td class="nm"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a>${x.new?'<span class="new">신규</span>':''}<small>${esc(x.pntc_no||'')}</small></td><td data-l="소관">${esc(x.dept)}</td><td class="c" data-l="일자">${fd(x.start)} ~ ${fd(x.end)}</td><td class="c" data-l="비고">${x.dday!=null?'마감 D-'+x.dday:''}</td></tr>`},
+   ?`<tr><td class="c" data-l="구분">${esc(x.type||'고시')}</td><td class="nm"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a>${x.new?'<span class="new">개정</span>':(x.ago!=null&&x.ago<=(D.recent_days||60)?'<span class="new" style="background:var(--blue)">최근</span>':'')}<small>${esc(x.kind||'')}${x.note?' · '+esc(x.note):''}</small></td><td data-l="소관">${esc(x.dept)}</td><td class="c" data-l="발령일">${fd(x.issued)}</td><td class="c" data-l="시행일">${fd(x.ef)}</td></tr>`
+   :`<tr><td class="c" data-l="구분">입법예고</td><td class="nm"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a>${x.new?'<span class="new">신규</span>':''}<small>${esc(x.pntc_no||'')}</small></td><td data-l="소관">${esc(x.dept)}</td><td class="c" data-l="발령일">${fd(x.start)} ~ ${fd(x.end)}</td><td class="c" data-l="시행일">${x.dday!=null?'마감 D-'+x.dday:''}</td></tr>`},
  {id:'all',t:'감시 법령 전체',rows:()=>D.watch,
   head:['분야','법령명','시행일','소관'],
   row:x=>`<tr><td class="c" data-l="분야">${esc(x.group)}</td><td class="nm"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a><small>${esc(x.kind)} · 공포 ${fd(x.anc)} · ${esc(x.note)}</small></td><td class="c" data-l="시행일">${fd(x.ef)}</td><td data-l="소관">${esc(x.dept)}</td></tr>`},
@@ -255,7 +255,7 @@ function drawHero(){
   const fig=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
   $('figs').innerHTML=fig(up.length,'관련 시행 예정')+fig(n30.length,'30일 이내 시행')+fig(rec.length,`최근 ${D.recent_days}일 시행`)+fig(off,'무관 분류');
   $('upd').textContent=`최종 갱신 ${D.generated}`;
-  if(ev.length){$('alert').hidden=false;$('alertTxt').innerHTML=`<b>오늘 새로 감지된 관련 변경 ${ev.length}건</b> · `+ev.map(e=>esc(e.type+' '+e.name)).join(', ')}
+  const adm=D.admrul||[];if(ev.length||adm.length){$('alert').hidden=false;$('alertTxt').innerHTML=`<b>오늘 새로 감지된 관련 변경 ${ev.length+adm.length}건</b> · `+[...ev.map(e=>e.type+' '+e.name),...adm.map(a=>'고시 개정 '+a.name)].map(esc).join(', ')}
   $('demo').hidden=!D.demo;
   $('kw').textContent=`감시 대상: 법률 ${D.law_count}개(시행령·시행규칙 포함), 고시 ${D.rule_count}종 · 관련 키워드 ${D.keywords.include}개, 무관 키워드 ${D.keywords.exclude}개`;
   $('errs').innerHTML=D.errors.length?`<details class="errd"><summary>일부 법령(${D.errors.length}건)은 이번에 조회되지 않아 직전 조회 결과로 표시했습니다. 다음 갱신 때 다시 조회합니다.</summary><p>${D.errors.map(esc).join('<br>')}</p></details>`:'';
