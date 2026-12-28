@@ -1,0 +1,34 @@
+name: probe (임시 접속 시험)
+on:
+  push:
+    paths: [".github/workflows/probe.yml"]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 부처 보도자료 접속 시험
+        run: |
+          mkdir -p probe
+          : > probe/out.txt
+          for u in \
+            "https://www.korea.kr/rss/dept_moel.xml" \
+            "https://www.korea.kr/rss/dept_me.xml" \
+            "https://www.korea.kr/rss/dept_mcee.xml" \
+            "https://www.korea.kr/rss/pressrelease.xml" \
+            "https://www.moel.go.kr/news/enews/report/enewsList.do" \
+            "https://www.mcee.go.kr/home/web/board/list.do?menuId=10525&boardMasterId=1" \
+            "https://www.me.go.kr/home/web/board/list.do?menuId=10525&boardMasterId=1"; do
+            code=$(curl -s -L -m 30 -A "Mozilla/5.0" -o body.txt -w "%{http_code}" "$u" || echo ERR)
+            echo "===== $code $u $(wc -c < body.txt 2>/dev/null)" >> probe/out.txt
+            head -c 6000 body.txt >> probe/out.txt 2>/dev/null
+            echo >> probe/out.txt
+          done
+      - name: 결과 저장
+        run: |
+          git config user.name "law-watch-bot"
+          git config user.email "law-watch-bot@users.noreply.github.com"
+          git add probe
+          git commit -m "접속 시험 결과" && git push
