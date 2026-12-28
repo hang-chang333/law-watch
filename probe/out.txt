@@ -1,0 +1,198 @@
+===== 404 https://www.korea.kr/rss/dept_moel.xml 1294
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/ TR/html4/loose.dtd">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>정책브리핑</title>
+
+<style type="text/css">
+<!--
+img {border:none;}
+body,div,ol,ul,li,dl,dt,dd,p {margin:0;padding:0;font:12px Dotum;}
+
+.error-logo{width:515px; text-align:left; padding-top:150px;}
+.error_bgt{background:url('http://www.korea.kr/newsWeb/images/common/bg_error_t.gif') no-repeat top; width:515px;height:20px;}
+.error{background:url('http://www.korea.kr/newsWeb/images/common/bg_error_b.gif') repeat-y left bottom; width:515px;overflow:hidden;padding:25px 0 20px 0;text-align:left;}
+.error dl {margin:0 37px 0 35px;}
+.error dl dt{padding:0 0 20px 0; border-bottom:dashed 1px #ddd;width:450px;font-size:16px; color:#376fa1; font-weight:bold;line-height:22px;}
+.error dl dd{padding-top:20px;color:#555;line-height:20px;width:450px;}
+.error p{margin:15px; 3px 0 3px;text-align:center;}
+.error-copy{line-height:18px; color:#8d8d8d;font:11px 돋움,Dotum,AppleGothic; letter-spacing:-0.2pt; padding-top:15px;}
+}
+-->
+</style>
+<script type="text/javascript">
+	window.location.href="http://www.korea.kr/error.do";
+</script>
+</head>
+	<body>
+	</body>
+</html>
+	
+===== 404 https://www.korea.kr/rss/dept_me.xml 1294
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/ TR/html4/loose.dtd">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>정책브리핑</title>
+
+<style type="text/css">
+<!--
+img {border:none;}
+body,div,ol,ul,li,dl,dt,dd,p {margin:0;padding:0;font:12px Dotum;}
+
+.error-logo{width:515px; text-align:left; padding-top:150px;}
+.error_bgt{background:url('http://www.korea.kr/newsWeb/images/common/bg_error_t.gif') no-repeat top; width:515px;height:20px;}
+.error{background:url('http://www.korea.kr/newsWeb/images/common/bg_error_b.gif') repeat-y left bottom; width:515px;overflow:hidden;padding:25px 0 20px 0;text-align:left;}
+.error dl {margin:0 37px 0 35px;}
+.error dl dt{padding:0 0 20px 0; border-bottom:dashed 1px #ddd;width:450px;font-size:16px; color:#376fa1; font-weight:bold;line-height:22px;}
+.error dl dd{padding-top:20px;color:#555;line-height:20px;width:450px;}
+.error p{margin:15px; 3px 0 3px;text-align:center;}
+.error-copy{line-height:18px; color:#8d8d8d;font:11px 돋움,Dotum,AppleGothic; letter-spacing:-0.2pt; padding-top:15px;}
+}
+-->
+</style>
+<script type="text/javascript">
+	window.location.href="http://www.korea.kr/error.do";
+</script>
+</head>
+	<body>
+	</body>
+</html>
+	
+===== 404 https://www.korea.kr/rss/dept_mcee.xml 1294
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/ TR/html4/loose.dtd">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>정책브리핑</title>
+
+<style type="text/css">
+<!--
+img {border:none;}
+body,div,ol,ul,li,dl,dt,dd,p {margin:0;padding:0;font:12px Dotum;}
+
+.error-logo{width:515px; text-align:left; padding-top:150px;}
+.error_bgt{background:url('http://www.korea.kr/newsWeb/images/common/bg_error_t.gif') no-repeat top; width:515px;height:20px;}
+.error{background:url('http://www.korea.kr/newsWeb/images/common/bg_error_b.gif') repeat-y left bottom; width:515px;overflow:hidden;padding:25px 0 20px 0;text-align:left;}
+.error dl {margin:0 37px 0 35px;}
+.error dl dt{padding:0 0 20px 0; border-bottom:dashed 1px #ddd;width:450px;font-size:16px; color:#376fa1; font-weight:bold;line-height:22px;}
+.error dl dd{padding-top:20px;color:#555;line-height:20px;width:450px;}
+.error p{margin:15px; 3px 0 3px;text-align:center;}
+.error-copy{line-height:18px; color:#8d8d8d;font:11px 돋움,Dotum,AppleGothic; letter-spacing:-0.2pt; padding-top:15px;}
+}
+-->
+</style>
+<script type="text/javascript">
+	window.location.href="http://www.korea.kr/error.do";
+</script>
+</head>
+	<body>
+	</body>
+</html>
+	
+===== 404 https://www.korea.kr/rss/pressrelease.xml 1294
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/ TR/html4/loose.dtd">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>정책브리핑</title>
+
+<style type="text/css">
+<!--
+img {border:none;}
+body,div,ol,ul,li,dl,dt,dd,p {margin:0;padding:0;font:12px Dotum;}
+
+.error-logo{width:515px; text-align:left; padding-top:150px;}
+.error_bgt{background:url('http://www.korea.kr/newsWeb/images/common/bg_error_t.gif') no-repeat top; width:515px;height:20px;}
+.error{background:url('http://www.korea.kr/newsWeb/images/common/bg_error_b.gif') repeat-y left bottom; width:515px;overflow:hidden;padding:25px 0 20px 0;text-align:left;}
+.error dl {margin:0 37px 0 35px;}
+.error dl dt{padding:0 0 20px 0; border-bottom:dashed 1px #ddd;width:450px;font-size:16px; color:#376fa1; font-weight:bold;line-height:22px;}
+.error dl dd{padding-top:20px;color:#555;line-height:20px;width:450px;}
+.error p{margin:15px; 3px 0 3px;text-align:center;}
+.error-copy{line-height:18px; color:#8d8d8d;font:11px 돋움,Dotum,AppleGothic; letter-spacing:-0.2pt; padding-top:15px;}
+}
+-->
+</style>
+<script type="text/javascript">
+	window.location.href="http://www.korea.kr/error.do";
+</script>
+</head>
+	<body>
+	</body>
+</html>
+	
+===== 200 https://www.moel.go.kr/news/enews/report/enewsList.do 256532
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+<!-- protocolChange -->
+
+
+
+
+
+<!-- 모든페이지 https로 리다이렉팅 (적용시 주석지우고 적용해야함)-->
+
+
+<!-- 모든페이지 https로 리다이렉팅 -->
+
+
+
+<!DOCTYPE html>
+
+<html lang="ko">
+	<head>
+		<meta charset="UTF-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no" />
+		<meta name="subject" content="고용노동부" />
+		<meta name="title" content="고용노동부" />
+		<meta name="keywords" content="고용노동부" />
+		<meta name="copyright" content="Copyright(c)Ministry of Employment and Labor. All rights reserved." />
+		<title>고용노동부</title>
+		<script type="text/javascript">
+			var contextPath 	= "";
+			var gblMenuHelp 	= ``;
+			var gblContactUs 	= ``;
+			var gblMenuList 		= JSON.parse('[{"menuCode":"83","menuNm":"민원","upperMenuCode":null,"menuUrl":null,"ppupYn":"N","cnt":4},{"menuCode":"89","menuNm":"민원이용안내","upperMenuCode":"83","menuUrl":null,"ppupYn":"N","cnt":2},{"menuCode":"338","menuNm":"민원신청방법","upperMenuCode":"89","menuUrl":"/minwon/guid/use_info_A.do","ppupYn":"N","cnt":0},{"menuCode":"340","menuNm":"관할관서찾기","upperMenuCode":"89","menuUrl":"/minwon/rigion/rigion_C1.do","ppupYn":"N","cnt":0},{"menuCode":"90","menuNm":"민원신청","upperMenuCode":"83","menuUrl":null,"ppupYn":"N","cnt":4},{"menuCode":"341","menuNm":"서식민원","upperMenuCode":"90","menuUrl":"/minwon/apply/formApplyList.do","ppupYn":"N","cnt":0},{"menuCode":"342","menuNm":"질의민원","upperMenuCode":"90","menuUrl":"/minwon/qnaApply.do","ppupYn":"N","cnt":0},{"menuCode":"343","menuNm":"빠른인터넷상담","upperMenuCode":"90","menuUrl":"/minwon/fastcounsel/fastcounselList.do","ppupYn":"N","cnt":0},{"menuCode":"391","menuNm":"국민제안","upperMenuCode":"90","menuUrl":"/minwon/mbrnPpsl/mbrnPpslList.do","ppupYn":"N","cnt":0},{"menuCode":"91","menuNm":"신고센터","upperMenuCode":"83","menuUrl":"/minwon/petition/fraud_list.do","ppupYn":"N","cnt":0},{"menuCode":"384","menuNm":"과태료 조회·납부","upperMenuCode":"83","menuUrl":"https://ifine.moel.go.kr","ppupYn":"Y","cnt":0},{"menuCode":"84","menuNm":"국민참여","upperMenuCode":null,"menuUrl":null,"ppupYn":"N","cnt":4},{"menuCode":"345","menuNm":"국민의견","upperMenuCode":"84","menuUrl":null,"ppupYn":"N","cnt":6},{"menuCode":"99","menuNm":"칭찬합시다","upperMenuCode":"345","menuUrl":"/participate/praise/praiseList.do","ppupYn":"N","cnt":0},{"menuCode":"197","menuNm":"안전신문고","upperMenuCode":"345","menuUrl":"https://www.safetyreport.go.kr","ppupYn":"Y","cnt":0},{"menuCode":"94","menuNm":"정부포상 365일 추천창구","upperMenuCode":"345","menuUrl":"/participate/posang/posangList.do","ppupYn":"N","cnt":0},{"menuCode":"98","menuNm":"정책참여","upperMenuCode":"345","menuUrl":"/participate/policy/policyList.do","ppupYn":"N","cnt":0},{"menuCode":"387","menuNm":"예산제안","upperMenuCode":"345","menuUrl":"/participate/budgetPpsl/budgetPpslList.do","ppupYn":"N","cnt":0},{"menuCode":"399","menuNm":"정부혁신 국민제안","upperMenuCode":"345","menuUrl":"/participate/innovPpsl/innovPpslList.do","ppupYn":"N","cnt":0},{"menuCode":"95","menuNm":"규제혁신","upperMenuCode":"84","menuUrl":null,"ppupYn":"N","cnt":3},{"menuCode":"97","menuNm":"규제혁신성과","upperMenuCode":"95","menuUrl":"/participate/reform/list.do","ppupYn":"N","cnt":0},{"menuCode":"96","menuNm":"규제혁신제안","upperMenuCode":"95","menuUrl":"/participate/regulatoryreform/suggestList.do","ppupYn":"N","cnt":0},{"menuCode":"242","menuNm":"규제입증요청","upperMenuCode":"95","menuUrl":"/participate/regulation/regulationList.do","ppupYn":"N","cnt":0},{"menuCode":"227","menuNm":"적극행정","upperMenuCode":"84","menuUrl":null,"ppupYn":"N","cnt":3},{"menuCode":"247","menuNm":"제도소개","upperMenuCode":"227","menuUrl":"/participate/proactivePublic/introduce.do","ppupYn":"N","cnt":0},{"menuCode":"248","menuNm":"추천/신고","upperMenuCode":"227","menuUrl":"/participate/mbrnPatc/participation.do","ppupYn":"N","cnt":0},{"menuCode":"249","menuNm":"적극행정 자료실","upperMenuCode":"227","menuUrl":"/participate/proactivePublic/board/list.do","ppupYn":"N","cnt":0},{"menuCode":"259","menuNm":"크리에이터 협업","upperMenuCode":"84","menuUrl":"/participate/creator/main.do","ppupYn":"N","cnt":0},{"menuCode":"85","menuNm":"뉴스·소식","upperMenuCode":null,"menuUrl":null,"ppupYn":"N","cnt":3},{"menuCode":"102","menuNm":"공지사항","upperMenuCode":"85","menuUrl":"/news/notice/noticeList.do","ppupYn":"N","cnt":0},{"menuCode":"100","menuNm":"보도·설명","upperMenuCode":"85","menuUrl":null,"ppupYn":"N","cnt":2},{"menuCode":"337","menuNm":"보도자료","upperMenuCode":"100","menuUrl":"/news/enews/report/enewsList.do","ppupYn":"N","cnt":0},{"menuCode":"101","menuNm":"언론보도대응","upperMenuCode":"100","menuUrl":"/news/enews/explain/enewsList.do","ppupYn":"N","cnt":0},{"menuCode":"285","menuNm":"홍보자료","upperMenuCode":"85","menuUrl":null,"ppupYn":"N","cnt":4},{"menuCode":"386","menuNm":"국정성과","upperMenuCode":"285","menuUrl":"/news/achievements/list.do","ppupYn":"N","cnt":0},{"menuCode":"103","menuNm":"홍보동영상","upperMenuCode":"285","menuUrl":"/news/hongbo/hongboList.do","ppupYn":"N","cnt":0},{"menuCode":"104","menuNm":"카드뉴스","upperMenuCode":"285","menuUrl":"/news/cardinfo/list.do","ppupYn":"N","cnt":0},{"menuCode":"105","menuNm":"월간내일(기관지)","upperMenuCode":"285","menuUrl":"/news/magazine/magazineList.do","ppupYn":"N","cnt":0},{"menuCode":"86","menuNm":"정보공개","upperMenuCode":null,"menuUrl":null,"ppupYn":"N","cnt":9},{"menuCode":"107","menuNm":"사전정보 공표목록","upperMenuCode":"86","menuUrl":"/info/publict/publictList.do","ppupYn":"N","cnt":0},{"menuCode
+===== 403 https://www.mcee.go.kr/home/web/board/list.do?menuId=10525&boardMasterId=1 9
+Forbidden
+===== 000ERR https://www.me.go.kr/home/web/board/list.do?menuId=10525&boardMasterId=1 9
+Forbidden
