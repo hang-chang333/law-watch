@@ -9,27 +9,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: 접속 시험 2
+      - name: 접속 시험 3
         run: |
           mkdir -p probe
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
-          curl -s -L -m 30 -A "$UA" -o probe/moel_list.html "https://www.moel.go.kr/news/enews/report/enewsList.do" || true
-          curl -s -L -m 30 -A "$UA" -o probe/korea_rss_index.html "https://www.korea.kr/etc/rss.do" || true
-          : > probe/out2.txt
-          for u in \
-            "https://www.mcee.go.kr/home/web/board/list.do?menuId=10525&boardMasterId=1" \
-            "https://mcee.go.kr/home/web/board/list.do?menuId=10525&boardMasterId=1" \
-            "https://www.mcee.go.kr/home/web/main.do" \
-            "https://www.korea.kr/briefing/pressReleaseList.do" \
-            "https://www.korea.kr/rss/policy.xml" \
-            "https://www.korea.kr/rss/pressrelease.xml" ; do
-            code=$(curl -s -L -m 30 -A "$UA" -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" -H "Accept-Language: ko-KR,ko;q=0.9" -o body.txt -w "%{http_code}" "$u" || echo ERR)
-            echo "===== $code $u $(wc -c < body.txt 2>/dev/null)" >> probe/out2.txt
-            head -c 3000 body.txt >> probe/out2.txt 2>/dev/null; echo >> probe/out2.txt
-          done
+          curl -s -L -m 30 -A "$UA" -o probe/mcee_main.html "https://www.mcee.go.kr/home/web/main.do" || true
+          curl -s -L -m 30 -A "$UA" -o probe/korea_press.html "https://www.korea.kr/briefing/pressReleaseList.do" || true
+          curl -s -L -m 30 -A "$UA" -o probe/moel_50.html "https://www.moel.go.kr/news/enews/report/enewsList.do?pageIndex=1&pageUnit=50" || true
+          ls -la probe > probe/out3.txt
       - name: 결과 저장
         run: |
           git config user.name "law-watch-bot"
           git config user.email "law-watch-bot@users.noreply.github.com"
           git add probe
-          git commit -m "접속 시험 결과 2" && git push
+          git commit -m "접속 시험 결과 3" && git push
