@@ -118,6 +118,9 @@ class LiveSource:
             "OC": self.law_oc, "target": "admrul", "type": "XML",
             "query": query, "display": 100, "sort": "ddes"})
 
+    def news(self, cfg: dict):
+        return fetch_news(cfg)
+
     def law_detail(self, mst: str) -> bytes:
         return self._get(LAW_SERVICE, {
             "OC": self.law_oc, "target": "law", "type": "XML", "MST": mst})
@@ -252,6 +255,81 @@ def parse_prelegislation(raw: bytes | None, keywords: list[str]) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
+# 부처 보도자료 (정책브리핑 korea.kr)
+# ---------------------------------------------------------------------------
+KOREA_LIST = "https://www.korea.kr/briefing/pressReleaseList.do"
+BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+
+
+def http_text(url: str, tries: int = 3) -> str:
+    last = None
+    for i in range(tries):
+        if i:
+            time.sleep(4 * i)
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": BROWSER_UA, "Accept-Language": "ko-KR,ko;q=0.9"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read().decode("utf-8", "replace")
+        except Exception as e:
+            last = e
+    raise last
+
+
+def parse_korea_press(page: str) -> list[dict]:
+    i = page.find('<div class="list_type">')
+    seg = page[i:] if i >= 0 else page
+    items = []
+    for m in re.finditer(r'<a href="(/briefing/pressReleaseView\.do\?newsId=(\d+)[^"]*)"[^>]*>(.*?)</a>', seg, re.S):
+        body = m.group(3)
+        title = re.search(r"<strong>(.*?)</strong>", body, re.S)
+        lead = re.search(r'<span class="lead">(.*?)</span>', body, re.S)
+        src = re.findall(r'<span class="source">\s*<span>([^<]*)</span>\s*<span>([^<]*)</span>', body)
+        if not title:
+            continue
+        clean = lambda t: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", t))).strip()
+        items.append({
+            "key": "kr" + m.group(2),
+            "title": clean(title.group(1)),
+            "lead": clean(lead.group(1))[:600] if lead else "",
+            "date": src[0][0].strip() if src else "",
+            "dept": src[0][1].strip() if src else "",
+            "link": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=" + m.group(2),
+        })
+    return items
+
+
+def fetch_news(cfg: dict) -> tuple[list[dict], list[str]]:
+    """감시 부처의 최근 보도자료를 모은다. 부처 필터가 안 먹으면 전체 목록에서 부처명으로 거른다."""
+    depts = cfg.get("news", {}).get("depts", [])
+    names = {d["name"] for d in depts}
+    out, errs = {}, []
+    for d in depts:
+        got = []
+        for url in (f"{KOREA_LIST}?repCodeType=A&repCode={d['code']}&pageIndex=1",
+                    f"{KOREA_LIST}?repCode={d['code']}&pageIndex=1"):
+            try:
+                got = [x for x in parse_korea_press(http_text(url)) if x["dept"] == d["name"]]
+            except Exception as e:
+                errs.append(f"보도자료 {d['name']}: {e}")
+                got = []
+            if got:
+                break
+        for x in got:
+            out[x["key"]] = x
+    if depts and not out:  # 부처 필터 실패 시 전체 목록 앞쪽 몇 쪽에서 찾기
+        for page in range(1, 6):
+            try:
+                for x in parse_korea_press(http_text(f"{KOREA_LIST}?pageIndex={page}")):
+                    if x["dept"] in names:
+                        out[x["key"]] = x
+            except Exception as e:
+                errs.append(f"보도자료 목록 {page}쪽: {e}")
+                break
+    return list(out.values()), errs
+
+
+# ---------------------------------------------------------------------------
 # AI 분석 (Claude)
 # ---------------------------------------------------------------------------
 AI_SYSTEM = (
@@ -349,7 +427,9 @@ def rule_assess(cfg: dict, row: dict, text: str) -> dict:
                 return {"level": "무관", "basis": f"대상이 {'·'.join(found)}종 사업장 (우리는 {cr['mine']})"}
     if not text:
         return {"level": "검토", "basis": "제개정이유를 받지 못함. 원문 확인 필요"}
-    body = re.sub(r"^\s*(\[[^\]]*\]|<[^>]*>|◇[^\n]*)\s*", "", text)
+    body = re.sub(r"^\s*(\[[^\]]*\]|<[^>]*>)\s*", "", text)
+    body = re.sub(r"[◇<]?\s*(제정|개정|제·개정|제ㆍ개정)?\s*이유\s*(및\s*주요\s*내용)?\s*>?", " ", body, count=1)
+    body = re.sub(r"◇\s*주요\s*내용", "\n", body)
     clauses = [c.strip() for c in CLAUSE_SPLIT.split(body) if c and len(c.strip()) > 4]
     hits, other_inc, all_exc = [], [], []
     for c in clauses:
@@ -362,9 +442,13 @@ def rule_assess(cfg: dict, row: dict, text: str) -> dict:
         elif inc:
             other_inc += inc
     if hits:
-        c, inc = hits[0]
-        snip = c if len(c) <= 60 else c[:60] + "…"
-        return {"level": "관련", "basis": f"해당 내용: {snip} (키워드: {', '.join(dict.fromkeys(inc))})"}
+        parts = []
+        for c, inc in hits[:4]:  # 해당 문장을 모두 보여줌 (최대 4개)
+            c = re.sub(r"^[가-하]\.\s*", "", c).strip()
+            parts.append((c if len(c) <= 70 else c[:70] + "…") + f" [{', '.join(dict.fromkeys(inc))}]")
+        more = f" 외 {len(hits) - 4}건" if len(hits) > 4 else ""
+        return {"level": "관련", "basis": "해당 내용: " + " / ".join(parts) + more,
+                "points": [p for p in parts]}
     exc_u = list(dict.fromkeys(all_exc))
     if other_inc:
         return {"level": "무관", "basis": f"관련 단어({', '.join(dict.fromkeys(other_inc))})가 있으나 대상이 다름: {', '.join(exc_u[:4])}"}
@@ -520,6 +604,31 @@ def run_check(cfg: dict, src, state: dict, today: dt.date, demo_ai: dict | None 
         if r["key"] not in state["preleg"]:
             state["preleg"][r["key"]] = r["name"]
             result["preleg_new"].append(r)
+
+    # 4) 부처 보도자료
+    if cfg.get("news", {}).get("depts") and getattr(src, "news", None):
+        try:
+            items, nerr = src.news(cfg)
+        except Exception as e:
+            items, nerr = [], [f"보도자료: {e}"]
+        result["news_errors"] = nerr
+        store = state.setdefault("news", {})
+        first_time = not store
+        keep_days = cfg.get("news", {}).get("keep_days", 60)
+        for x in items:
+            if x["key"] in store:
+                continue
+            rel = rule_assess(cfg, {"name": "", "kind": ""}, x["title"] + "\n" + x["lead"])
+            store[x["key"]] = dict(x, level=rel["level"], basis=rel["basis"],
+                                   seen=today.isoformat(), new=not first_time)
+        for k in list(store):  # 오래된 소식 정리
+            d = ymd(store[k].get("date", ""))
+            if d and (today - d).days > keep_days:
+                del store[k]
+        news = []
+        for x in store.values():
+            news.append(dict(x, new=x.get("new", False) and x.get("seen") == today.isoformat()))
+        result["news"] = sorted(news, key=lambda x: (x.get("date", ""), x["key"]), reverse=True)
 
     result["upcoming"].sort(key=lambda x: x["dday"])
     result["preleg_open"].sort(key=lambda x: (x["dday"] is None, x["dday"] or 0))
@@ -717,6 +826,7 @@ def build_site_data(cfg: dict, res: dict, state: dict, today: dt.date, demo: boo
         "recent": [site_item(r) for r in sorted(res["recent"], key=lambda x: x["ago"])],
         "admrul": res["admrul"],
         "rules": sorted(res.get("rules", []), key=lambda r: r["issued"], reverse=True),
+        "news": res.get("news", []),
         "preleg": [dict(p, new=p in res["preleg_new"]) for p in res["preleg_open"]],
         "watch": [{k: w.get(k, "") for k in ("name", "group", "kind", "anc", "ef", "dept", "note", "link")}
                   | {"base": law_base(w["name"])} for w in res["watch"]],

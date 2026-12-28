@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>법규 모니터링</title>
-<meta name="claude:search" content="삼우 당진공장 환경·안전 법규 모니터링 포털. 국가법령정보센터 공공 API로 매일 아침 갱신되는 사업장 적용 법령의 시행 예정 개정, 최근 시행 개정, 고시와 입법예고를 관련도별로 보여준다. 흰 상단 바에 로고, 남색 띠에 요약 수치, 시행 일정 타임라인과 표 중심의 사내 포털 형태. 법규 등록부, 컴플라이언스 대시보드, 법령 개정 알리미.">
+<meta name="claude:search" content="삼우 당진공장 환경·안전 법규 모니터링 포털. 국가법령정보센터 공공 API로 매일 아침 갱신되는 사업장 적용 법령의 시행 예정 개정, 최근 시행 개정, 고시, 입법예고, 기후에너지환경부·고용노동부 보도자료를 관련도별로 보여준다. 흰 상단 바에 로고, 남색 띠에 요약 수치, 시행 일정 타임라인과 표 중심의 사내 포털 형태. 법규 등록부, 컴플라이언스 대시보드, 법령 개정 알리미.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* VOICE work: 사내 EHS 포털, 차분하고 정돈된 표
@@ -159,7 +159,7 @@ details ul{margin:4px 0 0 18px;padding:0;color:var(--ink)}
 <footer class="foot"><div class="wrap">
 <img src="logo_small.png" alt="SAMWOO">
 <div>
-<p>출처: 국가법령정보센터 Open API(법령·행정규칙), 국민참여입법센터 Open API(입법예고). 매일 아침 자동 갱신.</p>
+<p>출처: 국가법령정보센터 Open API(법령·행정규칙), 국민참여입법센터 Open API(입법예고), 정책브리핑(부처 보도자료). 매일 아침 자동 갱신.</p>
 <p>관련도는 개정 이유를 사업장 정보(종별, 공정, 취급물질)와 대조해 자동 분류한 참고값입니다. 적용 여부와 의무 시기는 법령 원문과 부칙(경과조치)으로 확인하십시오.</p>
 <p id="kw"></p>
 </div>
@@ -202,6 +202,10 @@ const TABS=[
   row:x=>x._k==='고시'
    ?`<tr><td class="c" data-l="구분">${esc(x.type||'고시')}</td><td class="nm"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a>${x.new?'<span class="new">개정</span>':(x.ago!=null&&x.ago<=(D.recent_days||60)?'<span class="new" style="background:var(--blue)">최근</span>':'')}<small>${esc(x.kind||'')}${x.note?' · '+esc(x.note):''}</small></td><td data-l="소관">${esc(x.dept)}</td><td class="c" data-l="발령일">${fd(x.issued)}</td><td class="c" data-l="시행일">${fd(x.ef)}</td></tr>`
    :`<tr><td class="c" data-l="구분">입법예고</td><td class="nm"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a>${x.new?'<span class="new">신규</span>':''}<small>${esc(x.pntc_no||'')}</small></td><td data-l="소관">${esc(x.dept)}</td><td class="c" data-l="발령일">${fd(x.start)} ~ ${fd(x.end)}</td><td class="c" data-l="시행일">${x.dday!=null?'마감 D-'+x.dday:''}</td></tr>`},
+ {id:'news',t:'부처 소식',rows:()=>D.news||[],rel:true,
+  head:['등록일','부처','제목','관련도'],
+  empty:'최근 60일 동안 우리 사업장 관련 보도자료가 없습니다.',
+  row:x=>`<tr><td class="c" data-l="등록일">${esc(x.date)}</td><td class="c" data-l="부처">${esc(x.dept)}</td><td class="nm"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>${x.new?'<span class="new">오늘</span>':''}<details><summary>주요 내용</summary>${x.lead?`<p>${esc(x.lead.slice(0,300))}${x.lead.length>300?'…':''}</p>`:''}<p>판단근거: ${esc(x.basis)}</p></details></td><td data-l="관련도">${lvBadge(x)}</td></tr>`},
  {id:'all',t:'감시 법령 전체',rows:()=>D.watch,
   head:['분야','법령명','시행일','소관'],
   row:x=>`<tr><td class="c" data-l="분야">${esc(x.group)}</td><td class="nm"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a><small>${esc(x.kind)} · 공포 ${fd(x.anc)} · ${esc(x.note)}</small></td><td class="c" data-l="시행일">${fd(x.ef)}</td><td data-l="소관">${esc(x.dept)}</td></tr>`},
@@ -216,7 +220,7 @@ function drawTable(){
   const t=TABS.find(x=>x.id===tab)||TABS[0];
   let rows=t.rows();
   if(t.id==='all')rows=[...rows].sort((a,b)=>(a.group!=='환경')-(b.group!=='환경')||a.base.localeCompare(b.base,'ko')||ORDER(a.name)-ORDER(b.name));
-  if(group)rows=rows.filter(x=>(x.group||'')===group||x._k);
+  if(group&&t.id!=='news')rows=rows.filter(x=>(x.group||'')===group||x._k);
   if(q)rows=rows.filter(x=>(x.name||'').includes(q));
   const hidden=t.rel?rows.filter(x=>x.level==='무관').length:0;
   if(t.rel&&mine)rows=rows.filter(x=>x.level!=='무관');
@@ -255,7 +259,7 @@ function drawHero(){
   const fig=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
   $('figs').innerHTML=fig(up.length,'관련 시행 예정')+fig(n30.length,'30일 이내 시행')+fig(rec.length,`최근 ${D.recent_days}일 시행`)+fig(off,'무관 분류');
   $('upd').textContent=`최종 갱신 ${D.generated}`;
-  const adm=D.admrul||[];if(ev.length||adm.length){$('alert').hidden=false;$('alertTxt').innerHTML=`<b>오늘 새로 감지된 관련 변경 ${ev.length+adm.length}건</b> · `+[...ev.map(e=>e.type+' '+e.name),...adm.map(a=>'고시 개정 '+a.name)].map(esc).join(', ')}
+  const adm=D.admrul||[],nw=(D.news||[]).filter(x=>x.new&&x.level!=='무관');if(ev.length||adm.length||nw.length){$('alert').hidden=false;$('alertTxt').innerHTML=`<b>오늘 새로 감지된 관련 소식 ${ev.length+adm.length+nw.length}건</b> · `+[...ev.map(e=>e.type+' '+e.name),...adm.map(a=>'고시 개정 '+a.name),...nw.map(n=>'['+n.dept+'] '+n.title)].map(esc).join(', ')}
   $('demo').hidden=!D.demo;
   $('kw').textContent=`감시 대상: 법률 ${D.law_count}개(시행령·시행규칙 포함), 고시 ${D.rule_count}종 · 관련 키워드 ${D.keywords.include}개, 무관 키워드 ${D.keywords.exclude}개`;
   $('errs').innerHTML=D.errors.length?`<details class="errd"><summary>일부 법령(${D.errors.length}건)은 이번에 조회되지 않아 직전 조회 결과로 표시했습니다. 다음 갱신 때 다시 조회합니다.</summary><p>${D.errors.map(esc).join('<br>')}</p></details>`:'';
